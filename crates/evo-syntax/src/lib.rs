@@ -508,6 +508,31 @@ mod tests {
         });
     }
 
+    /// Patterns recurse through lists, tuples, mappings, and class arguments too.
+    #[test]
+    fn patterns_nested_past_the_limit_are_one_error() {
+        on_small_stack(|| {
+            for (open, close) in [("[", "]"), ("(", ")"), ("{\"k\": ", "}"), ("T(f=", ")")] {
+                let src = format!(
+                    "match v:\n    case {}x{}: pass\ny = 2\n",
+                    open.repeat(100_000),
+                    close.repeat(100_000)
+                );
+                let found = messages(&src);
+                assert_eq!(found.len(), 1, "{open}: {} errors", found.len());
+                assert!(found[0].contains("nested more than"), "{open}: {found:?}");
+                let last = parse(&src).syntax().children().last().map(|n| n.kind());
+                assert_eq!(last, Some(SyntaxKind::ASSIGN_STMT), "{open}: recovery");
+            }
+            let src = format!(
+                "match v:\n    case {}x{}: pass\n",
+                "[".repeat(200),
+                "]".repeat(200)
+            );
+            assert!(messages(&src).is_empty());
+        });
+    }
+
     /// `a; b; c` is an error per `;`, but recovery must not recurse per statement.
     #[test]
     fn a_long_run_of_semicolons_is_parsed_iteratively() {

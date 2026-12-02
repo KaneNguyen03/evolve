@@ -955,7 +955,13 @@ impl<'a> Parser<'a> {
         self.error("a pattern must be a constant; compare in a guard");
     }
 
+    /// Patterns nest through lists, tuples, mappings, and class arguments, so every
+    /// cycle passes here and shares the expression depth limit.
     fn closed_pattern(&mut self) {
+        self.nested(Self::closed_pattern_inner);
+    }
+
+    fn closed_pattern_inner(&mut self) {
         let cp = self.checkpoint();
         match self.current() {
             _ if self.at_signed_number() => {
