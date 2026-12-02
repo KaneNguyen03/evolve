@@ -59,7 +59,7 @@ Track B  ───[ Parser + interpreter ]──[ Data-native core ]─┘
 | Core RFCs | 🌱 drafted: [0001](../rfcs/0001-syntax-core.md) Syntax core · [0002](../rfcs/0002-lesson-schema.md) Lesson schema · [0003](../rfcs/0003-gene-fitness-semantics.md) `gene`/`fitness` semantics · [0004](../rfcs/0004-promotion-and-safety.md) Promotion & safety model · [0005](../rfcs/0005-data-model.md) Data model. Next: comment period |
 | Grammar draft | 🌱 [Grammar revision 2](../spec/grammar.ebnf) (PEG notation, reviewed against the Python 3.16 reference) done; tree-sitter grammar for syntax highlighting still to do |
 | EvoBench v0 spec | 🌱 [Case format v0 and scorer](../bench/README.md) done; 1 of 50 cases (see [EvoBench](#4-evobench)) |
-| Project hygiene | ✅ Apache-2.0 license, ✅ Code of Conduct, ✅ CONTRIBUTING, CI skeleton |
+| Project hygiene | ✅ Apache-2.0 license, ✅ Code of Conduct, ✅ CONTRIBUTING, ✅ [CI](../.github/workflows/ci.yml) on beta and stable (nightly informational) |
 
 **Exit criteria:** the five core RFCs are accepted, and Lesson schema v0 is frozen for the engine to build on.
 
@@ -70,7 +70,7 @@ Track B  ───[ Parser + interpreter ]──[ Data-native core ]─┘
 
 | Track A: Engine | Track B: Language |
 |---|---|
-| `evo-fossil`: append-only Lesson + lineage store (Parquet + SQLite index) | 🌱 `evo-syntax`: lexer + lossless CST (rowan), error-tolerant parser: **prototype done** against draft RFC 0001 revision 2 ([crate](../crates/evo-syntax/)) |
+| `evo-fossil`: append-only Lesson + lineage store (Parquet + SQLite index) | 🌱 `evo-syntax`: lexer + lossless CST (rowan), error-tolerant parser: **prototype done** against draft RFC 0001 revision 2 and draft RFC 0007 (patterns, `match`, clause functions) ([crate](../crates/evo-syntax/)) |
 | `evo-search`: fitness runner, **parametric** mutation, selection, seeds | Tree-walking interpreter: Python-like core (functions, classes, control flow, f-strings) |
 | `evo-engine` Python package (PyO3): `@gene`, `fitness`, `attempt/learn` context manager | `attempt / learn` with Lessons written to the same fossil store |
 | CLI: `evo lessons`, `evo lineage`, `evo evolve`, `evo revert` | `evo run`, `evo repl` |
@@ -116,6 +116,7 @@ Track B  ───[ Parser + interpreter ]──[ Data-native core ]─┘
 - **Capabilities** (`@capabilities(none | fs | net | clock)`) enforced at the sandbox boundary
 - **Budgets** for generations, CPU, memory, wall time, and money/tokens
 - `@heal` in long-running services, with **shadow populations** that run variants on a slice of real traffic and discard their outputs
+- **Live swapping and frozen builds** ([RFC 0006](../rfcs/0006-live-swapping.md)): 🌱 runtime core prototyped in [`evo-runtime`](../crates/evo-runtime/) (snapshots, pinning, swap checks, draining, probation, frozen genomes); JIT caches and frozen codegen wait for the JIT
 - Lesson **PII redaction** on by default
 - 🌍 **World-interaction capabilities** for models and agents (tools, sensors, actuators), sandboxed and budgeted
 - 🛡️ Safety eval suites usable as hard `invariant`s (jailbreak, harmful-output, and robustness suites)
